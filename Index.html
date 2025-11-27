@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Реалистичные облака + дождь + загрузка фото</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(#87ceff, #e0f6ff);
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    h2 {
+        margin-top: 20px;
+    }
+
+    /* Контейнер неба */
+    .sky {
+        width: 100%;
+        height: 330px;
+        position: relative;
+        overflow: hidden;
+        border-bottom: 4px solid #ffffff99;
+    }
+
+    /* Облако — более реалистичное */
+    .cloud {
+        position: absolute;
+        width: 200px;
+        height: 70px;
+        background: #fff;
+        border-radius: 50px;
+        filter: blur(1px);
+        box-shadow: 60px 20px 40px #ffffff,
+                    120px 10px 40px #ffffffee,
+                    40px -10px 40px #ffffffee;
+
+        animation: cloudMove 28s linear infinite;
+        cursor: pointer;
+        transition: background 0.4s, filter 0.3s;
+    }
+
+    /* Затемнённое облако */
+    .raincloud {
+        background: #777;
+        box-shadow: 60px 20px 40px #888,
+                    120px 10px 40px #777,
+                    40px -10px 40px #777;
+        filter: blur(1px) brightness(0.8);
+    }
+
+    @keyframes cloudMove {
+        0% { transform: translateX(-250px); }
+        100% { transform: translateX(120vw); }
+    }
+
+    /* Дождь */
+    .rain {
+        position: absolute;
+        top: 75px;
+        left: 30px;
+        width: 140px;
+        height: 140px;
+        display: none;
+        pointer-events: none;
+    }
+
+    .drop {
+        position: absolute;
+        width: 3px;
+        height: 15px;
+        background: #4aa3ff;
+        bottom: 120%;
+        animation: rainDrop 0.5s linear infinite;
+        filter: blur(0.2px);
+        border-radius: 2px;
+    }
+
+    @keyframes rainDrop {
+        0% { transform: translateY(0); opacity: 1; }
+        100% { transform: translateY(80px); opacity: 0; }
+    }
+
+    /* Фото пользователя */
+    #userImage {
+        width: 240px;
+        margin-top: 20px;
+        border-radius: 10px;
+        display: none;
+        box-shadow: 0 0 10px #0005;
+    }
+
+    #uploadBtn {
+        margin-top: 20px;
+        padding: 12px 25px;
+        background: #0078ff;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    #uploadBtn:hover {
+        background: #005fd1;
+    }
+</style>
+</head>
+<body>
+
+<h2>Реалистичная анимация облаков + дождь + загрузка фото</h2>
+
+<div class="sky">
+
+    <!-- Облака -->
+    <div class="cloud" style="top: 40px; animation-delay: 0s;">
+        <div class="rain"></div>
+    </div>
+
+    <div class="cloud" style="top: 130px; animation-delay: 6s;">
+        <div class="rain"></div>
+    </div>
+
+    <div class="cloud" style="top: 220px; animation-delay: 12s;">
+        <div class="rain"></div>
+    </div>
+
+</div>
+
+<!-- Загрузка фото -->
+<input type="file" id="imageInput" accept="image/*" hidden>
+<button id="uploadBtn">Загрузить своё фото</button>
+
+<img id="userImage">
+
+<script>
+    // Создание капель дождя
+    function createRain(rainBox) {
+        rainBox.innerHTML = "";
+        for (let i = 0; i < 30; i++) {
+            let drop = document.createElement("div");
+            drop.className = "drop";
+            drop.style.left = Math.random() * 130 + "px";
+            drop.style.animationDelay = (Math.random() * 0.5) + "s";
+            drop.style.opacity = Math.random();
+            rainBox.appendChild(drop);
+        }
+    }
+
+    document.querySelectorAll(".cloud").forEach(cloud => {
+        const rainBox = cloud.querySelector(".rain");
+        createRain(rainBox);
+
+        cloud.addEventListener("click", () => {
+            cloud.classList.toggle("raincloud");
+
+            if (rainBox.style.display === "block") {
+                rainBox.style.display = "none";
+            } else {
+                rainBox.style.display = "block";
+            }
+        });
+    });
+
+    // Загрузка фото
+    const input = document.getElementById("imageInput");
+    const btn = document.getElementById("uploadBtn");
+    const img = document.getElementById("userImage");
+
+    btn.onclick = () => input.click();
+
+    input.onchange = () => {
+        const file = input.files[0];
+        if (file) {
+            img.src = URL.createObjectURL(file);
+            img.style.display = "block";
+        }
+    };
+</script>
+
+</body>
+  </html>
